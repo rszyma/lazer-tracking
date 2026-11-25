@@ -1,0 +1,44 @@
+name: Update nixpkgs
+
+on:
+  # Cron fields: minute hour day-of-month month day-of-week (0 = Sunday). Times are UTC.
+  # Odd minutes avoid the top of the hour, where GitHub delays or drops runs.
+  schedule:
+    - cron: "47 4 * * 1" # Every Monday at 04:47
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-nixpkgs
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Update flake.lock
+        run: nix flake update nixpkgs
+
+      - name: Check for changes
+        id: diff
+        run: git diff --quiet flake.lock || echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        if: steps.diff.outputs.changed == 'true'
+        run: nix build .#lazer .#tachyon --no-link
+
+      - name: Commit
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          lockdate() { jq -r '.nodes.nixpkgs.locked.lastModified | strftime("%Y-%m-%d")'; }
+          git commit -m "nixpkgs: $(git show HEAD:flake.lock | lockdate) -> $(lockdate <flake.lock)" flake.lock
+          git pull --rebase
+          git push

@@ -1,0 +1,12 @@
+{
+  "lazer": {
+    "query": "map(select(.prerelease | not)) | first | .tag_name",
+    "hash": "sha256-TrvLW1gcA28WeFUAr1yNE60ebZMZb9Nr6PJFwqDqHS0=",
+    "version": "2026.1117.0-lazer"
+  },
+  "tachyon": {
+    "query": "map(select(.prerelease)) | first | .tag_name",
+    "hash": "sha256-3HtE1ZkXhg2xmObsm4lDGjkajVn5UMEsJYc/uq3mXt8=",
+    "version": "2026.1114.0-tachyon"
+  }
+}
