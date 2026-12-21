@@ -6,7 +6,7 @@
   },
   "tachyon": {
     "query": "map(select(.prerelease)) | first | .tag_name",
-    "hash": "sha256-AcZ7BizE6IAhHAy3mCkCQLSxDRtAy/XfBGQhiWlO/fk=",
-    "version": "2026.1219.1-tachyon"
+    "hash": "sha256-kX3/vKZzLTykx7TI20HCi7Mkh55/Y3+aOjnSdDzGkfU=",
+    "version": "2026.1222.0-tachyon"
   }
 }
